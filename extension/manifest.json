@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Annonces Vinted — remplissage auto",
+  "description": "Reprend l'annonce préparée dans le générateur et remplit le formulaire de mise en vente Vinted.",
+  "version": "1.0.0",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["https://www.vinted.fr/*", "https://xdaniau.github.io/sell-vinted/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Remplir l'annonce Vinted"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://xdaniau.github.io/sell-vinted/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

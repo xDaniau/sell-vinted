@@ -112,15 +112,25 @@ export function buildHashtags(input: ItemInput): string[] {
   return hashtags.slice(0, 8)
 }
 
+export function parsePrice(value: string): number | null {
+  const price = Number.parseFloat(value.replace(',', '.').trim())
+  return Number.isFinite(price) && price > 0 ? price : null
+}
+
+export function formatPrice(price: number): string {
+  const rounded = Math.round(price * 100) / 100
+  return `${rounded.toFixed(Number.isInteger(rounded) ? 0 : 2).replace('.', ',')} €`
+}
+
 export function buildPriceHint(input: ItemInput): string {
-  const price = Number.parseFloat(input.price.replace(',', '.'))
-  if (!Number.isFinite(price) || price <= 0) {
+  const price = parsePrice(input.price)
+  if (price === null) {
     return "Indique un prix pour obtenir une fourchette de négociation."
   }
   const condition = getCondition(input.condition)
-  const floor = Math.max(1, Math.round(price * 0.8))
+  const floor = Math.max(1, price * (0.6 + 0.25 * condition.factor))
   const shipping = price < 15 ? 'Mondial Relay en petit colis' : 'Mondial Relay ou point relais standard'
-  return `Plancher conseillé ${floor} € (état « ${condition.label} »). Départ ${shipping}.`
+  return `Plancher conseillé ${formatPrice(floor)} (état « ${condition.label} »). Départ ${shipping}.`
 }
 
 export function buildDescription(input: ItemInput): string {
@@ -171,12 +181,13 @@ export function buildDescription(input: ItemInput): string {
 
 export function buildListing(input: ItemInput): Listing {
   const category = findCategory(input.article)
+  const price = parsePrice(input.price)
   return {
     title: buildTitle(input),
     description: buildDescription(input),
     hashtags: buildHashtags(input),
     category: category.path,
-    price: input.price.trim() ? `${input.price.replace(',', '.').trim()} €` : '',
+    price: price === null ? '' : formatPrice(price),
     priceHint: buildPriceHint(input),
     measurements: category.measurements,
   }

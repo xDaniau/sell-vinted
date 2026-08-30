@@ -26,6 +26,19 @@ npm run dev
 | `npm run preview` | Sert le build de production |
 | `npm run lint` | oxlint |
 
+## Extension Chrome
+
+`extension/` contient une extension qui remplit directement le formulaire de mise en vente Vinted à
+partir de l'annonce préparée dans l'app (ordinateur uniquement).
+
+1. Ouvrir `chrome://extensions`, activer le « Mode développeur ».
+2. « Charger l'extension non empaquetée » et sélectionner le dossier `extension/`.
+3. Préparer l'annonce dans l'app, ouvrir <https://www.vinted.fr/items/new>, puis cliquer sur l'icône
+   de l'extension et sur « Remplir la page Vinted ».
+
+Les photos restent à déposer à la main : une extension ne peut pas alimenter un champ de fichier.
+Sur mobile, l'app propose à la place un collage guidé champ par champ.
+
 ## Structure
 
 - `src/lib/data.ts` — états Vinted, règles de catégories, marques, tailles et couleurs.

@@ -1,0 +1,75 @@
+body {
+  width: 300px;
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+  color: #16181c;
+  background: #fbfaf7;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6d7280;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fields {
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+
+.fields dt {
+  color: #6d7280;
+}
+
+.fields dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #c8392f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #d8d5cc;
+  color: #6d7280;
+  cursor: not-allowed;
+}
+
+.status {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #2f6f4f;
+}
+
+.status[data-error='true'] {
+  color: #c8392f;
+}
+
+.help {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #6d7280;
+}

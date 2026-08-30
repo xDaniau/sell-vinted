@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import { CopyBlock } from './components/CopyBlock'
+import { PasteGuide, type PasteStep } from './components/PasteGuide'
 import { PhotoDropzone, type Photo } from './components/PhotoDropzone'
 import { COLORS, CONDITIONS, POPULAR_BRANDS, SIZES } from './lib/data'
-import { EMPTY_INPUT, buildListing, type ItemInput } from './lib/listing'
+import { EMPTY_INPUT, buildListing, getCondition, type ItemInput } from './lib/listing'
+
+const VINTED_NEW_ITEM = 'https://www.vinted.fr/items/new'
 
 const DRAFT_KEY = 'vinted-annonces:draft'
+const LISTING_KEY = 'vinted-annonces:listing'
 
 function loadDraft(): ItemInput {
   try {
@@ -21,6 +25,7 @@ export default function App() {
   const [input, setInput] = useState<ItemInput>(loadDraft)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [copiedAll, setCopiedAll] = useState(false)
+  const [pasting, setPasting] = useState(false)
 
   useEffect(() => {
     window.localStorage.setItem(DRAFT_KEY, JSON.stringify(input))
@@ -41,7 +46,37 @@ export default function App() {
   }, [copiedAll])
 
   const listing = useMemo(() => buildListing(input), [input])
-  const ready = Boolean(input.article.trim() && input.price.trim() && photos.length > 0)
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      LISTING_KEY,
+      JSON.stringify({
+        title: listing.title,
+        description: listing.description,
+        price: listing.price.replace(' €', '').replace(',', '.'),
+        brand: input.brand.trim(),
+        size: input.size.trim(),
+        condition: getCondition(input.condition).label,
+        category: listing.category,
+      })
+    )
+  }, [input.brand, input.condition, input.size, listing])
+
+  const ready = Boolean(listing.title && listing.price && photos.length > 0)
+
+  const pasteSteps = useMemo<PasteStep[]>(
+    () =>
+      [
+        { label: 'Titre', value: listing.title },
+        { label: 'Description', value: listing.description },
+        { label: 'Marque', value: input.brand.trim() },
+        { label: 'Taille', value: input.size.trim() },
+        { label: 'État', value: getCondition(input.condition).label },
+        { label: 'Catégorie', value: listing.category, hint: 'Chemin à sélectionner dans le menu Vinted.' },
+        { label: 'Prix', value: listing.price.replace(' €', '') },
+      ].filter((step) => step.value),
+    [input.brand, input.condition, input.size, listing]
+  )
 
   function update<K extends keyof ItemInput>(key: K, value: ItemInput[K]) {
     setInput((current) => ({ ...current, [key]: value }))
@@ -95,7 +130,18 @@ export default function App() {
     }
   }
 
+  async function openVinted() {
+    window.open(VINTED_NEW_ITEM, '_blank', 'noopener')
+    try {
+      await navigator.clipboard.writeText(pasteSteps[0]?.value ?? '')
+    } catch {
+      // le premier champ reste copiable depuis le guide
+    }
+    setPasting(true)
+  }
+
   function reset() {
+    setPasting(false)
     photos.forEach((photo) => URL.revokeObjectURL(photo.url))
     setPhotos([])
     setInput(EMPTY_INPUT)
@@ -292,10 +338,14 @@ export default function App() {
             <button type="button" className="primary" onClick={copyEverything} disabled={!listing.title}>
               {copiedAll ? 'Annonce copiée ✓' : 'Copier toute l’annonce'}
             </button>
-            <a className="ghost" href="https://www.vinted.fr/items/new" target="_blank" rel="noreferrer">
-              Ouvrir Vinted
-            </a>
+            <button type="button" className="ghost" onClick={openVinted} disabled={pasteSteps.length === 0}>
+              Ouvrir Vinted et coller
+            </button>
           </div>
+
+          {pasting && pasteSteps.length > 0 ? (
+            <PasteGuide steps={pasteSteps} onClose={() => setPasting(false)} />
+          ) : null}
 
           <p className={`checklist${ready ? ' checklist--ok' : ''}`}>
             {ready
