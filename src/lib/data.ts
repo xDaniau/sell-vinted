@@ -13,13 +13,13 @@ export const CONDITIONS: Condition[] = [
   {
     id: 'neuf-etiquette',
     label: 'Neuf avec étiquette',
-    blurb: "Jamais porté, étiquette d'origine encore attachée.",
+    blurb: 'Jamais porté, comme en boutique.',
     factor: 1,
   },
   {
     id: 'neuf-sans-etiquette',
     label: 'Neuf sans étiquette',
-    blurb: 'Jamais porté, sans étiquette. Aucun défaut.',
+    blurb: 'Jamais porté, aucun défaut.',
     factor: 0.9,
   },
   {
